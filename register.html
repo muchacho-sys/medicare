@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient Registration — MediCare</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">MediCare</div>
+    <nav class="nav-links">
+      <a href="index.html">Login</a>
+      <a href="setup-check.html" title="Verify PHP/DB are running">⚙ Setup</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card form-card">
+      <h2>Patient Registration</h2>
+      <p class="subtitle">Create your patient account. The IoT device ID is required.</p>
+
+      <div id="alertBox"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="full_name">Full Name *</label>
+          <input type="text" name="full_name" id="full_name" required
+                 minlength="2" maxlength="100"
+                 pattern="^[A-Za-z][A-Za-z .'\-]*$"
+                 autocomplete="name"
+                 placeholder="e.g. Jane Doe" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" name="email" id="email" required
+                   maxlength="255" autocomplete="email"
+                   placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone *</label>
+            <input type="tel" name="phone" id="phone" required
+                   maxlength="20" autocomplete="tel"
+                   pattern="^[+]?[\d\s\-()]{7,20}$"
+                   placeholder="+1 555 123 4567" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <input type="password" name="password" id="password" required
+                 minlength="6" maxlength="128" autocomplete="new-password" />
+          <small class="password-hint">
+            At least 6 characters, with at least one letter and one number.
+          </small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date_of_birth">Date of Birth *</label>
+            <input type="date" name="date_of_birth" id="date_of_birth" required />
+          </div>
+          <div class="form-group">
+            <label for="gender">Gender *</label>
+            <select name="gender" id="gender" required>
+              <option value="">Select…</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="blood_group">Blood Group</label>
+            <select name="blood_group" id="blood_group">
+              <option value="">Unknown</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="iot_device_id">IoT Device ID *</label>
+            <input type="text" name="iot_device_id" id="iot_device_id"
+                   required maxlength="40"
+                   pattern="^IOT-[A-Za-z0-9]{3,6}-\d{3,6}$"
+                   placeholder="e.g. IOT-XXXX-0001"
+                   style="text-transform: uppercase;" />
+            <small class="password-hint">Format: IOT-XXXX-0001</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Address</label>
+          <textarea name="address" id="address" rows="2" maxlength="255"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <p style="margin-top:14px; font-size:13px; color:var(--muted); text-align:center;">
+        Already registered? <a href="index.html">Sign in</a>
+      </p>
+    </section>
+  </main>
+
+  <!-- Success modal -->
+  <div id="successModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon">✅</div>
+      <h3>Registration Successful!</h3>
+      <p class="muted small" style="margin:8px 0 18px">
+        Your patient account has been created. You can now sign in with your email and password.
+      </p>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <a href="index.html" class="btn btn-primary">Go to Sign In</a>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('successModal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/validation.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Doctor Dashboard — MediCare</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">MediCare</div>
+    <nav class="nav-links">
+      <span id="userName" style="font-size:14px;color:var(--muted)"></span>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </header>
+
+  <div class="dash">
+    <aside class="sidebar">
+      <div class="user-chip">
+        <div class="name" id="sideName">Doctor</div>
+        <div class="role">Doctor</div>
+      </div>
+      <nav>
+        <a href="#" class="active">Overview</a>
+        <a href="#alerts">Patient Alerts</a>
+        <a href="#patients">My Patients</a>
+        <a href="#appointments">Appointments</a>
+        <a href="#prescriptions">Prescriptions Issued</a>
+        <a href="#chat">Messages &amp; Calls</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1 class="page-title">Welcome, Dr. <span id="welcomeName"></span></h1>
+      <p class="page-sub">Today's clinic at a glance.</p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <section class="section" id="alerts">
+        <h3>Patient Health Alerts</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Real-time abnormal vital readings from your patients' IoT devices.
+          Acknowledge once you've reviewed.
+        </p>
+        <div id="alertsPanel">Loading…</div>
+      </section>
+
+      <section class="section" id="appointments">
+        <h3>Upcoming Appointments
+          <span class="actions">
+            <button class="btn btn-secondary" onclick="generateReport('doctor')">Generate Activity Report</button>
+          </span>
+        </h3>
+        <div id="appointmentsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="patients">
+        <h3>My Patients
+          <span class="actions" style="font-size:13px;color:var(--muted);font-weight:400">
+            Click a patient to view their full record, write a prescription, schedule an appointment, or generate a report.
+          </span>
+        </h3>
+        <div id="patientsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="prescriptions">
+        <h3>Recent Prescriptions Issued</h3>
+        <div id="prescriptionsTable">Loading…</div>
+      </section>
+
+      <!-- ============ v8: CHAT & CALLS ============ -->
+      <section class="section" id="chat">
+        <h3>Messages, Audio &amp; Video Calls</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Chat with your patients or start a secure audio/video conference.
+        </p>
+        <div class="chat-wrap">
+          <div class="chat-side">
+            <div class="chat-side-head">Patients</div>
+            <div class="chat-list" id="chatContacts"></div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-head">
+              <h4 id="chatPeerName">Select a patient</h4>
+              <div class="chat-actions" id="chatActions" style="display:none">
+                <button type="button" class="btn btn-secondary" id="chatAudioBtn">🎙 Audio</button>
+                <button type="button" class="btn btn-primary"   id="chatVideoBtn">📹 Video</button>
+              </div>
+            </div>
+            <div class="chat-body" id="chatMessages" style="display:none"></div>
+            <div class="chat-placeholder" id="chatPlaceholder">Pick a patient on the left to start chatting.</div>
+            <form class="chat-composer" id="chatForm" style="display:none">
+              <input type="text" id="chatInput" placeholder="Type a message…" maxlength="2000" autocomplete="off" />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+  </div>
+
+  <!-- Patient detail drawer -->
+  <div id="patientDrawerOverlay" class="drawer-overlay" style="display:none" onclick="closePatientDrawer()"></div>
+  <aside id="patientDrawer" class="drawer" style="display:none" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 id="pd_name">Patient</h2>
+      <button class="btn btn-secondary" onclick="closePatientDrawer()">Close</button>
+    </div>
+
+    <div class="drawer-body">
+      <div id="pd_loading" style="padding:20px;color:var(--muted)">Loading patient record…</div>
+
+      <div id="pd_content" style="display:none">
+        <section class="section">
+          <h3>Profile</h3>
+          <div id="pd_profile" class="profile-grid"></div>
+        </section>
+
+        <div class="stats-grid" id="pd_summary"></div>
+
+        <section class="section">
+          <h3>Vitals (latest 50)</h3>
+          <div id="pd_vitals"></div>
+        </section>
+
+        <section class="section">
+          <h3>Appointments</h3>
+          <div id="pd_appointments"></div>
+        </section>
+
+        <section class="section">
+          <h3>Prescriptions</h3>
+          <div id="pd_prescriptions"></div>
+        </section>
+
+        <section class="section">
+          <h3>Schedule Appointment</h3>
+          <form id="apptForm" class="form-grid grid-2" novalidate>
+            <input type="hidden" name="patient_id" id="apptPatientId" />
+            <div>
+              <label>Date &amp; time</label>
+              <input type="datetime-local" name="scheduled_at" id="apptWhen" required />
+            </div>
+            <div>
+              <label>Status</label>
+              <select name="status" id="apptStatus">
+                <option value="confirmed">Confirmed</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Notes</label>
+              <textarea name="notes" id="apptNotes" rows="2" placeholder="Optional notes for this appointment"></textarea>
+            </div>
+            <div style="display:flex;align-items:end">
+              <button type="submit" class="btn btn-primary" style="width:100%">Schedule</button>
+            </div>
+            <div id="apptAlert" class="alert" style="display:none;grid-column:1/-1"></div>
+          </form>
+        </section>
+
+        <section class="section">
+          <h3>Write Prescription</h3>
+          <form id="rxForm" class="form-grid grid-2" novalidate>
+            <input type="hidden" name="patient_id" id="rxPatientId" />
+            <div style="grid-column:1/-1">
+              <label>Medication</label>
+              <input type="text" name="medication" id="rxMedication" required maxlength="200"
+                     placeholder="e.g. Amoxicillin 500mg" />
+            </div>
+            <div>
+              <label>Dosage</label>
+              <input type="text" name="dosage" id="rxDosage" maxlength="120"
+                     placeholder="e.g. 1 tablet 3x/day" />
+            </div>
+            <div>
+              <label>Duration / refills</label>
+              <input type="text" name="dosage_extra" id="rxDosageExtra" placeholder="(optional)" disabled />
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Instructions</label>
+              <textarea name="instructions" id="rxInstructions" rows="2"
+                        placeholder="Take after meals…"></textarea>
+            </div>
+            <div style="display:flex;align-items:end">
+              <button type="submit" class="btn btn-primary" style="width:100%">Save Prescription</button>
+            </div>
+            <div id="rxAlert" class="alert" style="display:none;grid-column:1/-1"></div>
+          </form>
+        </section>
+
+        <section class="section">
+          <h3>Patient Report
+            <span class="actions">
+              <button class="btn btn-secondary" onclick="generatePatientReport()">Print / Save as PDF</button>
+            </span>
+          </h3>
+          <p style="color:var(--muted);font-size:14px">
+            Generates a printable report with profile, vitals, appointments, and prescriptions for this patient.
+          </p>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/reports.js"></script>
+  <script src="../js/doctor-extras.js"></script>
+  <script src="../js/chat.js"></script>
+  <script src="../js/alerts.js"></script>
+  <script>loadDashboard('doctor');</script>
+</body>
+</html>

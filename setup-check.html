@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>MediCare — Setup Check</title>
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; }
+  .row { display:flex; align-items:center; gap:12px; padding:14px; border:1px solid #e5e7eb; border-radius:10px; margin:10px 0; background:#fff; }
+  .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .ok { background:#dcfce7; color:#166534; }
+  .bad { background:#fee2e2; color:#991b1b; }
+  .pending { background:#fef3c7; color:#92400e; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow:auto; font-size:12px; }
+  code { background:#f1f5f9; padding:2px 6px; border-radius:4px; }
+  h1 { margin-bottom:6px; }
+  h2 { margin-top:30px; }
+  .muted { color:#64748b; }
+</style>
+</head>
+<body>
+  <h1>🔧 MediCare Setup Check</h1>
+  <p class="muted">This page verifies that PHP is running and the app is correctly served by Apache/XAMPP.</p>
+
+  <div id="checks"></div>
+
+  <h2>How to fix common errors</h2>
+
+  <div class="row" style="display:block">
+    <strong>❌ "Server did not return JSON" — response shows raw <code>&lt;?php ... ?&gt;</code> code</strong>
+    <p>PHP is <b>not being executed</b>. The web server is sending PHP files as plain text.</p>
+    <p><b>Cause:</b> You opened the app via <code>file://</code> (double-click), or used a static server like
+       VS Code Live Server, <code>python -m http.server</code>, or <code>npx serve</code>. None of these execute PHP.</p>
+    <p><b>Fix:</b> Run the app through <b>Apache + PHP</b> using XAMPP / WAMP / MAMP / Laragon.</p>
+    <ol>
+      <li>Install <a href="https://www.apachefriends.org/" target="_blank">XAMPP</a>.</li>
+      <li>Start <b>Apache</b> and <b>MySQL</b> from the XAMPP control panel.</li>
+      <li>Copy the entire <code>telemed/</code> folder into <code>C:\xampp\htdocs\</code>
+          (or <code>/Applications/XAMPP/htdocs/</code> on macOS, <code>/opt/lampp/htdocs/</code> on Linux).</li>
+      <li>Open <a href="http://localhost/telemed/setup-check.html">http://localhost/telemed/setup-check.html</a> — NOT a <code>file://</code> URL.</li>
+    </ol>
+  </div>
+
+  <div class="row" style="display:block">
+    <strong>❌ "HTTP 405 Method Not Allowed" on register/login</strong>
+    <p>Same root cause as above — the static dev server you're using doesn't allow <code>POST</code> to <code>.php</code> files because it isn't a real PHP server. Use XAMPP/WAMP.</p>
+  </div>
+
+  <div class="row" style="display:block">
+    <strong>❌ "HTTP 500" or PHP shown raw inside JSON</strong>
+    <p>PHP is running but errored. Open <a href="php/health.php" target="_blank">php/health.php</a> for details
+       (DB connection, table existence, password hash validity).</p>
+  </div>
+
+  <h2>Quick reference</h2>
+  <pre>Required URL:   http://localhost/telemed/index.html
+NOT THIS:       file:///C:/Users/.../telemed/index.html
+NOT THIS:       http://127.0.0.1:5500/index.html  (Live Server — no PHP)
+NOT THIS:       http://localhost:8000/index.html  (python http.server — no PHP)
+
+Demo accounts (after importing sql/schema.sql):
+  Admin:   admin@medicare.com   / admin123
+  Doctor:  dr.smith@medicare.com / doctor123
+  Patient: patient@medicare.com / patient123</pre>
+
+<script>
+const checks = document.getElementById('checks');
+function row(label, status, detail) {
+  const cls = status === 'ok' ? 'ok' : status === 'bad' ? 'bad' : 'pending';
+  const txt = status === 'ok' ? 'OK' : status === 'bad' ? 'FAIL' : '...';
+  const div = document.createElement('div');
+  div.className = 'row';
+  div.innerHTML = `<span class="badge ${cls}">${txt}</span>
+    <div><strong>${label}</strong><div class="muted" style="font-size:13px">${detail}</div></div>`;
+  checks.appendChild(div);
+  return div;
+}
+
+// Check 1: protocol
+const isFile = location.protocol === 'file:';
+row('Loaded over HTTP (not file://)',
+    isFile ? 'bad' : 'ok',
+    isFile
+      ? '⚠ You opened this page by double-clicking. Browsers cannot run PHP this way. Open via http://localhost/telemed/setup-check.html instead.'
+      : 'Protocol: ' + location.protocol + ' — good.');
+
+// Check 2: served from a localhost-style host
+const host = location.hostname;
+const onLocal = ['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.local');
+row('Served from localhost',
+    onLocal ? 'ok' : 'pending',
+    'Host: ' + (host || '(none)'));
+
+// Check 3: PHP execution probe
+const phpRow = row('PHP is executing on the server', 'pending', 'Probing php/health.php …');
+fetch('php/health.php', { credentials: 'same-origin' })
+  .then(async r => {
+    const text = await r.text();
+    if (text.trim().startsWith('<?php')) {
+      phpRow.querySelector('.badge').className = 'badge bad';
+      phpRow.querySelector('.badge').textContent = 'FAIL';
+      phpRow.querySelector('.muted').innerHTML =
+        '❌ Server returned raw PHP source. PHP is <b>not installed or not enabled</b>. ' +
+        'You must run this app through Apache (XAMPP/WAMP/MAMP), not a static file server.';
+      return;
+    }
+    let json;
+    try { json = JSON.parse(text); } catch (e) {
+      phpRow.querySelector('.badge').className = 'badge bad';
+      phpRow.querySelector('.badge').textContent = 'FAIL';
+      phpRow.querySelector('.muted').textContent =
+        'Got HTTP ' + r.status + ' but response is not JSON. Snippet: ' + text.slice(0, 160);
+      return;
+    }
+    phpRow.querySelector('.badge').className = 'badge ok';
+    phpRow.querySelector('.badge').textContent = 'OK';
+    phpRow.querySelector('.muted').textContent =
+      'PHP ' + (json.php_version || '?') + ' running. DB: ' + (json.db_connected ? 'connected ✓' : 'NOT CONNECTED ✗');
+
+    // Extra check: DB
+    row('Database connection',
+        json.db_connected ? 'ok' : 'bad',
+        json.db_connected
+          ? 'Connected to MySQL.'
+          : 'Could not connect. Check php/db.php credentials and that MySQL is running. Error: ' + (json.db_error || 'unknown'));
+
+    // Extra check: schema
+    if (json.tables) {
+      const missing = Object.entries(json.tables).filter(([_, ok]) => !ok).map(([t]) => t);
+      row('Required tables exist',
+          missing.length === 0 ? 'ok' : 'bad',
+          missing.length === 0
+            ? 'All tables present.'
+            : 'Missing: ' + missing.join(', ') + ' — re-import sql/schema.sql via phpMyAdmin.');
+    }
+  })
+  .catch(err => {
+    phpRow.querySelector('.badge').className = 'badge bad';
+    phpRow.querySelector('.badge').textContent = 'FAIL';
+    phpRow.querySelector('.muted').textContent =
+      'Could not reach php/health.php: ' + err.message + '. Make sure Apache is running and the URL is http://localhost/telemed/setup-check.html';
+  });
+</script>
+</body>
+</html>

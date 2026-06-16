@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient Dashboard — MediCare</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">MediCare</div>
+    <nav class="nav-links">
+      <span id="userName" style="font-size:14px;color:var(--muted)"></span>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </header>
+
+  <div class="dash">
+    <aside class="sidebar">
+      <div class="user-chip">
+        <div class="name" id="sideName">Patient</div>
+        <div class="role">Patient</div>
+      </div>
+      <nav>
+        <a href="#" class="active">Overview</a>
+        <a href="#alerts">Health Alerts</a>
+        <a href="#vitals">Vitals (IoT)</a>
+        <a href="vitals-feed.html" target="_blank" rel="noopener">Vitals Feed ↗</a>
+        <a href="#appointments">Appointments</a>
+        <a href="#prescriptions">Prescriptions</a>
+        <a href="#chat">Messages &amp; Calls</a>
+        <a href="#payments">Payments</a>
+        <a href="#report">Health Report</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1 class="page-title">Welcome, <span id="welcomeName">Patient</span></h1>
+      <p class="page-sub">Here's a snapshot of your health.</p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <section class="section" id="alerts">
+        <h3>Health Alerts</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Automatically generated when an IoT vitals reading falls outside the safe range.
+          Your doctor sees the same alerts in real time.
+        </p>
+        <div id="alertsPanel">Loading…</div>
+      </section>
+
+      <section class="section" id="vitals">
+        <h3>Latest Vitals
+          <span class="actions">
+            <a class="btn btn-secondary" href="vitals-feed.html" target="_blank" rel="noopener">Open Vitals Feed Uploader</a>
+          </span>
+        </h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Readings stream automatically from your IoT device. Manual entry has been disabled — upload a vitals file from the <code>vitals/</code> folder via the Vitals Feed page.
+        </p>
+        <div id="vitalsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="appointments">
+        <h3>Appointments</h3>
+        <div id="appointmentsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="prescriptions">
+        <h3>Prescriptions</h3>
+        <div id="prescriptionsTable">Loading…</div>
+      </section>
+
+      <!-- ============ v8: CHAT & CALLS ============ -->
+      <section class="section" id="chat">
+        <h3>Messages, Audio &amp; Video Calls</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Chat with your doctor or start a secure audio/video conference.
+        </p>
+        <div class="chat-wrap">
+          <div class="chat-side">
+            <div class="chat-side-head">Doctors</div>
+            <div class="chat-list" id="chatContacts"></div>
+          </div>
+          <div class="chat-main">
+            <div class="chat-head">
+              <h4 id="chatPeerName">Select a contact</h4>
+              <div class="chat-actions" id="chatActions" style="display:none">
+                <button type="button" class="btn btn-secondary" id="chatAudioBtn">🎙 Audio</button>
+                <button type="button" class="btn btn-primary"   id="chatVideoBtn">📹 Video</button>
+              </div>
+            </div>
+            <div class="chat-body" id="chatMessages" style="display:none"></div>
+            <div class="chat-placeholder" id="chatPlaceholder">Pick a doctor on the left to start chatting.</div>
+            <form class="chat-composer" id="chatForm" style="display:none">
+              <input type="text" id="chatInput" placeholder="Type a message…" maxlength="2000" autocomplete="off" />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ v8: PAYMENTS ============ -->
+      <section class="section" id="payments">
+        <h3>Payments</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Pay consultation fees, prescriptions or device subscriptions.
+        </p>
+        <div class="pay-summary">
+          <span class="muted small">Total paid:</span>
+          <span class="amt">$<span id="paymentsTotal">0.00</span></span>
+        </div>
+        <form id="paymentForm" novalidate>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" name="amount" min="0.01" max="100000" step="0.01" required placeholder="e.g. 50.00" />
+            </div>
+            <div class="form-group">
+              <label>Currency</label>
+              <select name="currency"><option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>KES</option><option>GHS</option></select>
+            </div>
+            <div class="form-group">
+              <label>Payment method</label>
+              <select name="method" id="payMethod" required>
+                <option value="card">Credit / Debit Card</option>
+                <option value="mobile_money">Mobile Money</option>
+                <option value="bank_transfer">Bank Transfer</option>
+                <option value="cash">Cash (at clinic)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" name="description" maxlength="255" placeholder="e.g. Consultation with Dr. Smith" />
+            </div>
+          </div>
+          <div id="cardFields">
+            <div class="form-group">
+              <label>Card number</label>
+              <input type="text" name="card_number" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" />
+            </div>
+            <div class="form-group">
+              <label>Expiry (MM/YY)</label>
+              <input type="text" name="expiry" maxlength="5" placeholder="12/27" />
+            </div>
+            <div class="form-group">
+              <label>CVV</label>
+              <input type="text" name="cvv" inputmode="numeric" maxlength="4" placeholder="123" />
+            </div>
+          </div>
+          <div id="paymentMsg" style="margin:10px 0"></div>
+          <button type="submit" class="btn btn-primary">Pay Now</button>
+        </form>
+        <h4 style="margin-top:18px">Payment History</h4>
+        <div id="paymentsTable"></div>
+      </section>
+
+      <section class="section" id="report">
+        <h3>Generate Health Report</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px;">
+          Pulls profile, vitals, appointments and prescriptions from the database for the selected range.
+        </p>
+        <form id="reportForm" novalidate>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>From</label>
+              <input type="date" name="from" id="reportFrom" />
+            </div>
+            <div class="form-group">
+              <label>To</label>
+              <input type="date" name="to" id="reportTo" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Preview Report</button>
+            <button type="button" class="btn btn-secondary" id="printReportBtn">Print / Save as PDF</button>
+            <button type="button" class="btn btn-secondary" id="downloadCsvBtn">Download CSV</button>
+          </div>
+        </form>
+        <div id="reportPreview" style="margin-top:16px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/reports.js"></script>
+  <script src="../js/chat.js"></script>
+  <script src="../js/payments.js"></script>
+  <script src="../js/alerts.js"></script>
+  <script>loadDashboard('patient');</script>
+</body>
+</html>

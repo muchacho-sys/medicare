@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard — MediCare</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">MediCare</div>
+    <nav class="nav-links">
+      <span id="userName" style="font-size:14px;color:var(--muted)"></span>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </header>
+
+  <div class="dash">
+    <aside class="sidebar">
+      <div class="user-chip">
+        <div class="name" id="sideName">Admin</div>
+        <div class="role">Admin</div>
+      </div>
+      <nav>
+        <a href="#" class="active">System Overview</a>
+        <a href="#add-doctor">Add Doctor</a>
+        <a href="#doctors">Doctors</a>
+        <a href="#patients">Patients</a>
+        <a href="#users">Appointments</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <h1 class="page-title">System Overview</h1>
+      <p class="page-sub">Platform-wide statistics and user management.</p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <section class="section" id="add-doctor">
+        <h3>Add New Doctor</h3>
+        <p style="color:var(--muted);font-size:14px;margin-top:-6px">
+          Create a doctor account. They can sign in with the email + password set here.
+        </p>
+        <form id="addDoctorForm" class="form-grid grid-2" novalidate>
+          <div>
+            <label for="doc_full_name">Full name</label>
+            <input id="doc_full_name" name="full_name" type="text" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="doc_email">Email</label>
+            <input id="doc_email" name="email" type="email" required autocomplete="off" />
+          </div>
+          <div>
+            <label for="doc_password">Password</label>
+            <input id="doc_password" name="password" type="text" required minlength="6"
+                   placeholder="Min 6 chars, letters + digits" />
+          </div>
+          <div>
+            <label for="doc_phone">Phone</label>
+            <input id="doc_phone" name="phone" type="tel" required />
+          </div>
+          <div>
+            <label for="doc_specialization">Specialization</label>
+            <input id="doc_specialization" name="specialization" type="text" required
+                   placeholder="e.g. Cardiologist" />
+          </div>
+          <div>
+            <label for="doc_license_no">License No.</label>
+            <input id="doc_license_no" name="license_no" type="text" required />
+          </div>
+          <div>
+            <label for="doc_years">Years of experience</label>
+            <input id="doc_years" name="years_experience" type="number" min="0" max="70" required />
+          </div>
+          <div style="display:flex;align-items:end">
+            <button type="submit" class="btn btn-primary" style="width:100%">Add Doctor</button>
+          </div>
+          <div id="addDoctorAlert" class="alert" style="display:none;grid-column:1/-1"></div>
+        </form>
+      </section>
+
+      <section class="section">
+        <h3>Generate Reports
+          <span class="actions">
+            <button class="btn btn-secondary" onclick="generateReport('admin')">System Report</button>
+          </span>
+        </h3>
+        <p style="color:var(--muted);font-size:14px;">
+          Print or save a comprehensive system report including all users, appointments, and IoT device registrations.
+        </p>
+      </section>
+        <p style="color:var(--muted);font-size:14px;">
+          Print or save a comprehensive system report including all users, appointments, and IoT device registrations.
+        </p>
+      </section>
+
+      <section class="section" id="doctors">
+        <h3>Doctors</h3>
+        <div id="doctorsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="patients">
+        <h3>Patients (with IoT devices)</h3>
+        <div id="patientsTable">Loading…</div>
+      </section>
+
+      <section class="section" id="users">
+        <h3>Recent Appointments</h3>
+        <div id="appointmentsTable">Loading…</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/reports.js"></script>
+  <script src="../js/admin-extras.js"></script>
+  <script>loadDashboard('admin');</script>
+</body>
+</html>
